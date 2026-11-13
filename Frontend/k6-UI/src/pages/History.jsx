@@ -331,10 +331,10 @@ export default function History() {
                           </button>
                           <button
                             className="btn btn-ghost btn-sm"
-                            onClick={() => navigate(`/report/${r.id}#metrics`)}
-                            title="View graphical metrics for this execution"
+                            onClick={() => navigate("/run-test", { state: { runId: r.id, scenarioName: r.test_name } })}
+                            title="Open Native Live Telemetry & Metrics Console"
                           >
-                            <Activity size={12} /> Metrics
+                            <Activity size={12} /> Live Metrics
                           </button>
                         </div>
                       </td>

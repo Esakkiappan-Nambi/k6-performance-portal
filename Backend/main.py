@@ -697,7 +697,9 @@ def run_k6_in_background(test_id: int, test_run_id: int, script_path: str, asser
             "failed_requests": 0,
             "passed_checks": 0,
             "active_vus": test_obj.users if test_obj else 1,
-            "started_at": datetime.now(timezone.utc).isoformat()
+            "started_at": datetime.now(timezone.utc).isoformat(),
+            "_start_ts": time.time(),
+            "_durations": [],
         }
 
         def on_started(proc):
@@ -709,7 +711,59 @@ def run_k6_in_background(test_id: int, test_run_id: int, script_path: str, asser
             if not data:
                 return
             data["output"] += line
-            # Parse real-time k6 output
+
+            # 1. High-frequency per-request real-time telemetry from k6 script
+            if "__K6_RT__:" in line:
+                try:
+                    payload_str = line.split("__K6_RT__:", 1)[1].strip()
+                    if "}" in payload_str:
+                        payload_str = payload_str[:payload_str.rfind("}") + 1]
+                    rt_info = json.loads(payload_str)
+                    dur = float(rt_info.get("duration", 0.0))
+                    failed = bool(rt_info.get("failed", False))
+
+                    data["total_requests"] = data.get("total_requests", 0) + 1
+                    if failed:
+                        data["failed_requests"] = data.get("failed_requests", 0) + 1
+                    else:
+                        data["passed_checks"] = data.get("passed_checks", 0) + 1
+
+                    durations = data.setdefault("_durations", [])
+                    durations.append(dur)
+                    if len(durations) > 1000:
+                        durations.pop(0)
+
+                    min_rt = data.get("min_response_time", 0.0)
+                    data["min_response_time"] = round(min(min_rt, dur) if min_rt > 0 else dur, 2)
+                    data["max_response_time"] = round(max(data.get("max_response_time", 0.0), dur), 2)
+                    data["avg_response_time"] = round(sum(durations) / len(durations), 2)
+
+                    sorted_dur = sorted(durations)
+                    p90_idx = int(len(sorted_dur) * 0.90)
+                    p95_idx = int(len(sorted_dur) * 0.95)
+                    data["p90"] = round(sorted_dur[min(p90_idx, len(sorted_dur) - 1)], 2)
+                    data["p95"] = round(sorted_dur[min(p95_idx, len(sorted_dur) - 1)], 2)
+
+                    tot = data["total_requests"]
+                    fails = data["failed_requests"]
+                    data["error_rate"] = round((fails / tot) * 100, 2) if tot > 0 else 0.0
+
+                    elapsed = max(0.5, time.time() - data.get("_start_ts", time.time()))
+                    data["throughput"] = round(tot / elapsed, 2)
+                except Exception:
+                    pass
+
+            # 2. k6 real-time terminal progress (emitted every 1s: running (01.0s), 2/2 VUs, 10 complete...)
+            m_prog = re.search(r'running\s+\(([\d\.]+)[smh]+\),\s+(\d+)/(\d+)\s+VUs(?:,\s+(\d+)\s+complete)?', line)
+            if m_prog:
+                data["active_vus"] = int(m_prog.group(2))
+                if m_prog.group(4) and data.get("total_requests", 0) == 0:
+                    completed_iters = int(m_prog.group(4))
+                    data["total_requests"] = completed_iters
+                    elapsed = max(0.5, float(m_prog.group(1)))
+                    data["throughput"] = round(completed_iters / elapsed, 2)
+
+            # 3. Final summary / totals parsing when emitted by k6
             m_reqs = re.search(
                 r'http_reqs[.]*:\s*(\d+)\s+(\d+(?:\.\d+)?)/s',
                 line,
@@ -1055,6 +1109,7 @@ def get_report(run_id: int, db: DatabaseSession):
         "failed_requests":   report.failed_requests,
         "passed_checks":     report.passed_checks,
         "output":            report.output,
+        "active_vus":        test.users if test else 1,
     }
     
 @app.get("/latest-run/{test_id}")

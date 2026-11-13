@@ -543,6 +543,15 @@ const csvData = new SharedArray("csvData", function () {{
         console.log("Status:", {response_var}.status);
         console.log("Body:", {response_var}.body);
 
+        try {{
+            console.log("__K6_RT__:" + JSON.stringify({{
+                status: ({response_var} && {response_var}.status) || 0,
+                duration: Math.round((({response_var} && {response_var}.timings && {response_var}.timings.duration) || 0) * 100) / 100,
+                failed: !{response_var} || {response_var}.status >= 400 || {response_var}.status === 0,
+                name: "{name}"
+            }}));
+        }} catch (_) {{}}
+
         aggregateResponseTime.add({response_var}.timings.duration);
 
         if ({response_var}.status >= 400) {{
