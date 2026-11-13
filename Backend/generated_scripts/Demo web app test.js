@@ -43,6 +43,15 @@ export default function () {
         console.log("Status:", res_0.status);
         console.log("Body:", res_0.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_0.timings.duration);
 
         if (res_0.status >= 400) {
@@ -60,6 +69,15 @@ export default function () {
         console.log("Request: GET register");
         console.log("Status:", res_1.status);
         console.log("Body:", res_1.body);
+
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
 
         aggregateResponseTime.add(res_1.timings.duration);
 
@@ -79,6 +97,15 @@ export default function () {
         console.log("Status:", res_2.status);
         console.log("Body:", res_2.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_2.timings.duration);
 
         if (res_2.status >= 400) {
@@ -96,6 +123,15 @@ export default function () {
         console.log("Request: GET cart");
         console.log("Status:", res_3.status);
         console.log("Body:", res_3.body);
+
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
 
         aggregateResponseTime.add(res_3.timings.duration);
 
@@ -115,6 +151,15 @@ export default function () {
         console.log("Status:", res_4.status);
         console.log("Body:", res_4.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_4.timings.duration);
 
         if (res_4.status >= 400) {
@@ -133,6 +178,15 @@ export default function () {
         console.log("Status:", res_5.status);
         console.log("Body:", res_5.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_5.timings.duration);
 
         if (res_5.status >= 400) {
@@ -150,6 +204,15 @@ export default function () {
         console.log("Request: GET computers");
         console.log("Status:", res_6.status);
         console.log("Body:", res_6.body);
+
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
 
         aggregateResponseTime.add(res_6.timings.duration);
 

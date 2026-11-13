@@ -49,6 +49,15 @@ export default function () {
         console.log("Status:", res_0.status);
         console.log("Body:", res_0.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_0.timings.duration);
 
         if (res_0.status >= 400) {
@@ -74,6 +83,15 @@ export default function () {
         console.log("Status:", res_1.status);
         console.log("Body:", res_1.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_1.timings.duration);
 
         if (res_1.status >= 400) {
@@ -98,6 +116,15 @@ export default function () {
         console.log("Request: Get Single Post");
         console.log("Status:", res_2.status);
         console.log("Body:", res_2.body);
+
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
 
         aggregateResponseTime.add(res_2.timings.duration);
 

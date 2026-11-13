@@ -43,6 +43,15 @@ export default function () {
         console.log("Status:", res_0.status);
         console.log("Body:", res_0.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_0.timings.duration);
 
         if (res_0.status >= 400) {
@@ -66,6 +75,15 @@ export default function () {
         console.log("Status:", res_1.status);
         console.log("Body:", res_1.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_1.timings.duration);
 
         if (res_1.status >= 400) {
@@ -83,6 +101,15 @@ export default function () {
         console.log("Request: GET reserve.php");
         console.log("Status:", res_2.status);
         console.log("Body:", res_2.body);
+
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
 
         aggregateResponseTime.add(res_2.timings.duration);
 
@@ -107,6 +134,15 @@ export default function () {
         console.log("Status:", res_3.status);
         console.log("Body:", res_3.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_3.timings.duration);
 
         if (res_3.status >= 400) {
@@ -124,6 +160,15 @@ export default function () {
         console.log("Request: GET index.php");
         console.log("Status:", res_4.status);
         console.log("Body:", res_4.body);
+
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
 
         aggregateResponseTime.add(res_4.timings.duration);
 
@@ -143,6 +188,15 @@ export default function () {
         console.log("Status:", res_5.status);
         console.log("Body:", res_5.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_5.timings.duration);
 
         if (res_5.status >= 400) {
@@ -161,6 +215,15 @@ export default function () {
         console.log("Status:", res_6.status);
         console.log("Body:", res_6.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_6.timings.duration);
 
         if (res_6.status >= 400) {
@@ -178,6 +241,15 @@ export default function () {
         console.log("Request: GET purchase.php");
         console.log("Status:", res_7.status);
         console.log("Body:", res_7.body);
+
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
 
         aggregateResponseTime.add(res_7.timings.duration);
 
@@ -202,6 +274,15 @@ export default function () {
         console.log("Status:", res_8.status);
         console.log("Body:", res_8.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_8.timings.duration);
 
         if (res_8.status >= 400) {
@@ -220,6 +301,15 @@ export default function () {
         console.log("Status:", res_9.status);
         console.log("Body:", res_9.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_9.timings.duration);
 
         if (res_9.status >= 400) {
@@ -237,6 +327,15 @@ export default function () {
         console.log("Request: GET confirmation.php");
         console.log("Status:", res_10.status);
         console.log("Body:", res_10.body);
+
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
 
         aggregateResponseTime.add(res_10.timings.duration);
 

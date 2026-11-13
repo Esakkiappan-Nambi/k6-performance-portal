@@ -50,6 +50,15 @@ import http from "k6/http";
         console.log("Status:", res_4.status);
         console.log("Body:", res_4.body);
 
+                try {
+            console.log("__K6_RT__:" + JSON.stringify({
+                status: (typeof res_0 !== 'undefined' && res_0 && res_0.status) || 0,
+                duration: Math.round(((typeof res_0 !== 'undefined' && res_0 && res_0.timings && res_0.timings.duration) || 0) * 100) / 100,
+                failed: typeof res_0 === 'undefined' || !res_0 || res_0.status >= 400 || res_0.status === 0,
+                name: "HTTP Request"
+            }));
+        } catch (_) {}
+
         aggregateResponseTime.add(res_4.timings.duration);
 
         if (res_4.status >= 400) {

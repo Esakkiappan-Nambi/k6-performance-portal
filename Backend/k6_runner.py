@@ -841,6 +841,19 @@ def execute_k6(script_path, run_id, on_process_created=None, on_output_chunk=Non
     else:
         print("[k6] InfluxDB offline. Streaming live telemetry natively (no InfluxDB required).")
 
+    # High-frequency native real-time metric point streaming (sub-second resolution)
+    telemetry_stream_path = os.path.abspath(f"{REPORT_FOLDER}/{run_id}_stream.ndjson")
+    if os.path.exists(telemetry_stream_path):
+        try:
+            os.remove(telemetry_stream_path)
+        except Exception:
+            pass
+
+    k6_cmd.extend([
+        "--out",
+        f"json={telemetry_stream_path}",
+    ])
+
     k6_cmd.extend([
         "--summary-export",
         summary_path,

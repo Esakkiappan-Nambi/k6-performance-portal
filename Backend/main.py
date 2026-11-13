@@ -613,19 +613,21 @@ def terminate_k6_process(run_id: int):
 
 
 
-def ensure_test_script_exists(test: Test, db: Session) -> str:
+def ensure_test_script_exists(test: Test, db: Session, force_regenerate: bool = False) -> str:
     """
     Guarantees that a valid k6 script exists on disk before execution.
-    If script_path is missing or non-existent, regenerates it immediately from DB.
+    If script_path is missing, non-existent, or outdated, regenerates it immediately from DB.
     """
-    if test.script_path and os.path.exists(test.script_path):
-        return test.script_path
-
     std_path = os.path.join(SCRIPT_FOLDER, f"{test.test_name}.js")
-    if os.path.exists(std_path):
-        test.script_path = std_path
-        db.commit()
-        return std_path
+
+    if not force_regenerate and test.script_path and os.path.exists(test.script_path):
+        try:
+            with open(test.script_path, "r", encoding="utf-8", errors="ignore") as f:
+                content = f.read(4000)
+            if "__K6_RT__" in content or not test.scenario:
+                return test.script_path
+        except Exception:
+            pass
 
     try:
         scenario_data = json.loads(test.scenario) if isinstance(test.scenario, str) else (test.scenario or [])
@@ -680,7 +682,7 @@ def run_k6_in_background(test_id: int, test_run_id: int, script_path: str, asser
 
         test_obj = db.query(Test).filter(Test.id == test_id).first()
         if test_obj:
-            script_path = ensure_test_script_exists(test_obj, db)
+            script_path = ensure_test_script_exists(test_obj, db, force_regenerate=True)
         live_telemetry[test_run_id] = {
             "id": test_run_id,
             "test_name": test_obj.test_name if test_obj else "Scenario",
@@ -799,11 +801,97 @@ def run_k6_in_background(test_id: int, test_run_id: int, script_path: str, asser
                 data["passed_checks"] = int(m_checks.group(2))
                 data["failed_requests"] = int(m_checks.group(3))
 
-        output, summary_data, summary_path = execute_k6(
-            script_path, test_run_id,
-            on_process_created=on_started,
-            on_output_chunk=on_chunk
-        )
+        # Launch background real-time ndjson tailer for sub-second telemetry
+        stop_event = threading.Event()
+        telemetry_file = os.path.abspath(f"reports/{test_run_id}_stream.ndjson")
+
+        def tail_telemetry_ndjson():
+            for _ in range(40):
+                if os.path.exists(telemetry_file) or stop_event.is_set():
+                    break
+                time.sleep(0.1)
+
+            if not os.path.exists(telemetry_file):
+                return
+
+            with open(telemetry_file, "r", encoding="utf-8", errors="ignore") as f:
+                durations = []
+                while not stop_event.is_set():
+                    line = f.readline()
+                    if not line:
+                        time.sleep(0.12)
+                        continue
+
+                    try:
+                        obj = json.loads(line)
+                        if obj.get("type") != "Point":
+                            continue
+
+                        metric = obj.get("metric")
+                        val = obj.get("data", {}).get("value", 0.0)
+                        data = live_telemetry.get(test_run_id)
+                        if not data:
+                            continue
+
+                        if metric == "http_req_duration":
+                            dur = float(val)
+                            durations.append(dur)
+                            if len(durations) > 2000:
+                                durations.pop(0)
+
+                            min_rt = data.get("min_response_time", 0.0)
+                            data["min_response_time"] = round(min(min_rt, dur) if min_rt > 0 else dur, 2)
+                            data["max_response_time"] = round(max(data.get("max_response_time", 0.0), dur), 2)
+                            data["avg_response_time"] = round(sum(durations) / len(durations), 2)
+
+                            sorted_dur = sorted(durations)
+                            p90_idx = int(len(sorted_dur) * 0.90)
+                            p95_idx = int(len(sorted_dur) * 0.95)
+                            data["p90"] = round(sorted_dur[min(p90_idx, len(sorted_dur) - 1)], 2)
+                            data["p95"] = round(sorted_dur[min(p95_idx, len(sorted_dur) - 1)], 2)
+
+                        elif metric == "http_reqs":
+                            data["total_requests"] = data.get("total_requests", 0) + int(val)
+                            elapsed = max(0.5, time.time() - data.get("_start_ts", time.time()))
+                            data["throughput"] = round(data["total_requests"] / elapsed, 2)
+
+                        elif metric == "http_req_failed":
+                            if float(val) > 0:
+                                data["failed_requests"] = data.get("failed_requests", 0) + 1
+                            tot = data.get("total_requests", 0)
+                            fails = data.get("failed_requests", 0)
+                            data["error_rate"] = round((fails / tot) * 100, 2) if tot > 0 else 0.0
+
+                        elif metric == "vus":
+                            data["active_vus"] = int(val)
+
+                        elif metric == "checks":
+                            if float(val) > 0:
+                                data["passed_checks"] = data.get("passed_checks", 0) + 1
+                            else:
+                                data["failed_requests"] = data.get("failed_requests", 0) + 1
+
+                    except Exception:
+                        pass
+
+        tailer_thread = threading.Thread(target=tail_telemetry_ndjson, daemon=True)
+        tailer_thread.start()
+
+        try:
+            output, summary_data, summary_path = execute_k6(
+                script_path, test_run_id,
+                on_process_created=on_started,
+                on_output_chunk=on_chunk
+            )
+        finally:
+            stop_event.set()
+            tailer_thread.join(timeout=1.0)
+            if os.path.exists(telemetry_file):
+                try:
+                    os.remove(telemetry_file)
+                except Exception:
+                    pass
+
         metrics = extract_metrics(summary_data, output, summary_path)
 
         print(
