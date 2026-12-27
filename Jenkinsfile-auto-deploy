@@ -123,9 +123,53 @@ pipeline {
     post {
         success {
             echo 'Build and deployment completed successfully.'
+            script {
+                withCredentials([
+                    string(
+                        credentialsId: 'teams-workflow-webhook-1',
+                        variable: 'TEAMS_WORKFLOW_WEBHOOK'
+                    )
+                ]) {
+                    def notificationStatus = sh(
+                        returnStatus: true,
+                        script: '''
+                            set +x
+                            curl --fail --silent --show-error \
+                                -H 'Content-Type: application/json' \
+                                --data "{\"result\":\"SUCCESS\",\"job\":\"${JOB_NAME}\",\"build\":\"${BUILD_NUMBER}\",\"url\":\"${BUILD_URL}\"}" \
+                                "$TEAMS_WORKFLOW_WEBHOOK"
+                        '''
+                    )
+                    if (notificationStatus != 0) {
+                        echo "Teams success notification failed (curl exit code ${notificationStatus})."
+                    }
+                }
+            }
         }
         failure {
             echo 'Build or deployment failed. Check the Jenkins Console Output.'
+            script {
+                withCredentials([
+                    string(
+                        credentialsId: 'teams-workflow-webhook-1',
+                        variable: 'TEAMS_WORKFLOW_WEBHOOK'
+                    )
+                ]) {
+                    def notificationStatus = sh(
+                        returnStatus: true,
+                        script: '''
+                            set +x
+                            curl --fail --silent --show-error \
+                                -H 'Content-Type: application/json' \
+                                --data "{\"result\":\"FAILURE\",\"job\":\"${JOB_NAME}\",\"build\":\"${BUILD_NUMBER}\",\"url\":\"${BUILD_URL}\"}" \
+                                "$TEAMS_WORKFLOW_WEBHOOK"
+                        '''
+                    )
+                    if (notificationStatus != 0) {
+                        echo "Teams failure notification failed (curl exit code ${notificationStatus})."
+                    }
+                }
+            }
         }
     }
 }
