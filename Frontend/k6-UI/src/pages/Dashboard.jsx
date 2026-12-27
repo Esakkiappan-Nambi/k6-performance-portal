@@ -4,8 +4,7 @@ import { toast } from "react-toastify";
 import {
   FileText, Activity, CheckCircle, Clock,
   Plus, TrendingUp, ChevronRight, Pencil,
-  PlayCircle, BarChart3, RefreshCw, Zap,
-  ShieldCheck, Loader2
+  PlayCircle, RefreshCw, Loader2
 } from "lucide-react";
 import API from "../services/api";
 import Layout from "../components/Layout";
@@ -29,10 +28,7 @@ export default function Dashboard() {
 
   const [stats,     setStats]     = useState({ total_tests: 0, total_runs: 0, success_rate: 0, running_runs: 0 });
   const [recent,    setRecent]    = useState([]);
-  const [telemetry, setTelemetry] = useState({
-    grafana_online: false,
-    influxdb_online: false,
-  });
+  const [telemetry, setTelemetry] = useState(null);
   const [loading, setLoading] = useState(true);
   const [dashboardError, setDashboardError] = useState("");
   const [triggeringId, setTriggeringId] = useState(null);
@@ -42,7 +38,10 @@ export default function Dashboard() {
     Promise.all([
       API.get("/dashboard-stats"),
       API.get("/recent-tests"),
-      API.get("/telemetry-status").catch(() => ({ data: {} })),
+      API.get("/telemetry-status").catch((error) => {
+        console.error("Failed to load service status:", error);
+        return { data: {} };
+      }),
     ])
       .then(([statsResponse, recentResponse, telemetryResponse]) => {
         if (!isMountedRef.current) return;
@@ -149,33 +148,31 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* ── Native Telemetry status pills row ── */}
+        {/* ── Service status pills row ── */}
         <div className="dash-status-row">
-          {/* k6 Engine */}
-          <div className="dash-status-pill dash-status-ready">
-            <span className="dash-status-dot" />
-            k6 Engine Ready
-          </div>
+          {[
+            ["Grafana", telemetry?.grafana_online],
+            ["InfluxDB", telemetry?.influxdb_online],
+            ["k6 Dashboard", telemetry?.k6_dashboard_online],
+          ].map(([service, online]) => {
+            const statusClass = online === true
+              ? "dash-status-ready"
+              : online === false
+                ? "dash-status-offline"
+                : "dash-status-unknown";
+            const statusText = online === true
+              ? "Online"
+              : online === false
+                ? "Offline"
+                : "Unknown";
 
-          {/* Native Live Metrics */}
-          <div className="dash-status-pill dash-status-telemetry">
-            <Zap size={11} />
-            Native Telemetry
-          </div>
-
-          {/* SLA Tracking */}
-          <div className="dash-status-pill dash-status-sla">
-            <ShieldCheck size={11} />
-            SLA Checks
-          </div>
-
-          {/* Grafana (if online) */}
-          {telemetry.grafana_online && (
-            <div className="dash-status-pill dash-status-ready">
-              <span className="dash-status-dot" />
-              Grafana Online
-            </div>
-          )}
+            return (
+              <div key={service} className={`dash-status-pill ${statusClass}`}>
+                <span className="dash-status-dot" />
+                {service} {statusText}
+              </div>
+            );
+          })}
 
           {/* Refresh button */}
           <button
@@ -183,7 +180,7 @@ export default function Dashboard() {
             className="dash-refresh-btn"
             title="Refresh dashboard stats"
           >
-            <BarChart3 size={12} /> Refresh
+            <RefreshCw size={12} /> Refresh
           </button>
         </div>
       </div>
@@ -216,8 +213,12 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="dash-stat-sub">
-            <span className="dash-catalog-state">Active catalog</span>
-            <span>Scenarios available to run</span>
+            <span className={stats.total_tests > 0 ? "dash-catalog-state" : "dash-catalog-empty"}>
+              {stats.total_tests > 0 ? "Active catalog" : "No scenarios yet"}
+            </span>
+            <span>
+              {stats.total_tests > 0 ? "Scenarios available to run" : "Create your first test scenario"}
+            </span>
           </div>
         </div>
 

@@ -118,16 +118,22 @@
   background: var(--green-dim);
 }
 
-.dashboard-page .dash-status-telemetry {
-  color: var(--brand-l);
-  border-color: rgba(99, 102, 241, 0.22);
-  background: var(--brand-dim);
+.dashboard-page .dash-status-offline {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.24);
+  background: rgba(127, 29, 29, 0.16);
 }
 
-.dashboard-page .dash-status-sla {
-  color: var(--blue-tx);
-  border-color: rgba(59, 130, 246, 0.2);
-  background: var(--blue-dim);
+.dashboard-page .dash-status-unknown {
+  color: var(--tx3);
+}
+
+.dashboard-page .dash-status-offline .dash-status-dot {
+  background: #f87171;
+}
+
+.dashboard-page .dash-status-unknown .dash-status-dot {
+  background: var(--tx3);
 }
 
 .dashboard-page .dash-status-dot {
@@ -233,6 +239,11 @@
   border-radius: 50%;
   background: var(--green);
   content: "";
+}
+
+.dashboard-page .dash-catalog-empty {
+  color: var(--tx3);
+  font-weight: 600;
 }
 
 .dashboard-page .dash-stat-progress {
