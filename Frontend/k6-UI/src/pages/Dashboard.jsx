@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import {
   FileText, Activity, CheckCircle, Clock,
   Plus, TrendingUp, ChevronRight, Pencil,
-  PlayCircle, BarChart3, Zap,
+  PlayCircle, BarChart3, RefreshCw, Zap,
   ShieldCheck, Loader2
 } from "lucide-react";
 import API from "../services/api";
@@ -34,6 +34,7 @@ export default function Dashboard() {
     influxdb_online: false,
   });
   const [loading, setLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState("");
   const [triggeringId, setTriggeringId] = useState(null);
   const isMountedRef = useRef(false);
 
@@ -47,15 +48,28 @@ export default function Dashboard() {
         if (!isMountedRef.current) return;
         setStats(statsResponse.data || {});
         setRecent(recentResponse.data || []);
+        setDashboardError("");
         if (telemetryResponse.data) setTelemetry(telemetryResponse.data);
       })
       .catch((error) => {
-        if (isMountedRef.current) console.error(error);
+        if (!isMountedRef.current) return;
+        console.error("Failed to load dashboard data:", error);
+        if (error.response?.status === 401) {
+          sessionStorage.removeItem("token");
+          toast.error("Your session has expired. Please sign in again.");
+          navigate("/", { replace: true });
+          return;
+        }
+        setDashboardError(
+          error.response
+            ? `Dashboard request failed (HTTP ${error.response.status}). Try again or check the backend logs.`
+            : `Cannot reach the backend at ${API.defaults.baseURL}. Check that it is running, then try again.`
+        );
       })
       .finally(() => {
         if (isMountedRef.current) setLoading(false);
       });
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -173,6 +187,18 @@ export default function Dashboard() {
           </button>
         </div>
       </div>
+
+      {dashboardError && (
+        <div className="dash-data-error" role="alert">
+          <div>
+            <strong>Dashboard data is unavailable</strong>
+            <span>{dashboardError}</span>
+          </div>
+          <button className="dash-refresh-btn" onClick={refresh}>
+            <RefreshCw size={12} /> Try again
+          </button>
+        </div>
+      )}
 
       {/* ═══════════════════════════════════════════════════
           STAT CARDS  (Enterprise Glass Cards)
