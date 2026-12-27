@@ -1,0 +1,131 @@
+pipeline {
+    agent any
+
+    triggers {
+        githubPush()
+    }
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+    }
+
+    environment {
+        FRONTEND_IMAGE = 'k6-frontend'
+        BACKEND_IMAGE = 'k6-backend'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        DOCKER_NETWORK = 'k6-portal-network'
+        RECORDER_DATA_VOLUME = 'k6-recorder-data'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Check Docker') {
+            steps {
+                sh '''
+                    docker --version
+                    docker info > /dev/null
+                '''
+            }
+        }
+
+        stage('Build Images') {
+            steps {
+                sh '''
+                    docker build \
+                        --build-arg VITE_API_BASE_URL=/api \
+                        -t "${FRONTEND_IMAGE}:${IMAGE_TAG}" \
+                        ./Frontend/k6-UI
+
+                    docker build \
+                        -f ./Backend/dockerfile \
+                        -t "${BACKEND_IMAGE}:${IMAGE_TAG}" \
+                        ./Backend
+                '''
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                withCredentials([
+                    string(credentialsId: 'k6-database-url', variable: 'DATABASE_URL'),
+                    string(credentialsId: 'k6-secret-key', variable: 'SECRET_KEY')
+                ]) {
+                    sh '''
+                        if ! docker network inspect "$DOCKER_NETWORK" >/dev/null 2>&1; then
+                            docker network create "$DOCKER_NETWORK"
+                        fi
+                        docker volume create "$RECORDER_DATA_VOLUME" >/dev/null
+
+                        for container in k6-frontend k6-backend; do
+                            if docker container inspect "$container" >/dev/null 2>&1; then
+                                docker rm -f "$container"
+                            fi
+                        done
+
+                        docker run -d \
+                            --name k6-backend \
+                            --restart unless-stopped \
+                            --network "$DOCKER_NETWORK" \
+                            --network-alias k6-backend-service \
+                            -v "$RECORDER_DATA_VOLUME:/app/recorder_sessions" \
+                            -p 8000:8000 \
+                            -p 127.0.0.1:8888:8888 \
+                            -e DATABASE_URL="$DATABASE_URL" \
+                            -e SECRET_KEY="$SECRET_KEY" \
+                            -e CORS_ORIGINS="http://localhost:8081,http://127.0.0.1:8081" \
+                            "${BACKEND_IMAGE}:${IMAGE_TAG}"
+
+                        docker run -d \
+                            --name k6-frontend \
+                            --restart unless-stopped \
+                            --network "$DOCKER_NETWORK" \
+                            -p 8081:5173 \
+                            "${FRONTEND_IMAGE}:${IMAGE_TAG}"
+
+                        for container in k6-backend k6-frontend; do
+                            attempt=0
+                            status=''
+                            while [ "$attempt" -lt 30 ]; do
+                                status=$(docker inspect --format='{{.State.Health.Status}}' "$container")
+                                if [ "$status" = 'healthy' ]; then
+                                    break
+                                fi
+                                if [ "$status" = 'unhealthy' ]; then
+                                    echo "$container failed its Docker health check"
+                                    exit 1
+                                fi
+                                attempt=$((attempt + 1))
+                                sleep 2
+                            done
+
+                            if [ "$status" != 'healthy' ]; then
+                                echo "$container did not become healthy in time"
+                                exit 1
+                            fi
+                        done
+
+                        echo "Deployment is healthy."
+                        echo "Frontend: http://localhost:8081"
+                        echo "Backend: http://localhost:8000/docs"
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build and deployment completed successfully.'
+        }
+        failure {
+            echo 'Build or deployment failed. Check the Jenkins Console Output.'
+        }
+    }
+}

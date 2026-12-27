@@ -1,0 +1,55 @@
+
+replicaCount: 1
+
+backend:
+  replicaCount: 1
+
+  image:
+    repository: k6-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 8000
+    targetPort: 8000
+
+  config:
+    APP_ENV: "development"
+    CORS_ORIGINS: "http://localhost:30080,http://127.0.0.1:30080,http://localhost:8080"
+    APP_HOST: "0.0.0.0"
+    APP_PORT: "8000"
+
+  existingSecret: backend-secret
+
+frontend:
+  replicaCount: 1
+
+  image:
+    repository: k6-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+
+  service:
+    type: LoadBalancer
+    port: 5173
+    targetPort: 5173
+
+  healthCheck:
+    path: /healthz
+
+postgres:
+  enabled: true
+  existingSecret: postgres-secret
+  image:
+    repository: postgres
+    tag: "16"
+  storage:
+    size: 5Gi
+    accessMode: ReadWriteOnce
+
+ingress:
+  enabled: true
+  className: nginx
+  backendPath: /api
+  frontendPath: /
