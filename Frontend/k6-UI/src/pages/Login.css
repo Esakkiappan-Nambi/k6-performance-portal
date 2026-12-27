@@ -204,13 +204,21 @@
 .telemetry-stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 0;
 }
 .telemetry-stat {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
+  padding: 0 12px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+.telemetry-stat:first-child {
+  padding-left: 0;
+}
+.telemetry-stat:last-child {
+  padding-right: 0;
+  border-right: none;
 }
 .telemetry-stat-label {
   display: flex;
@@ -226,40 +234,16 @@
   color: #f1f5f9;
   letter-spacing: -0.2px;
 }
-.telemetry-stat-value small {
+.telemetry-stat-detail {
   font-size: 11px;
+  line-height: 1.4;
   color: #64748b;
-  font-weight: 500;
 }
 .accent-green {
   color: #4ade80 !important;
 }
 .accent-indigo {
   color: #818cf8 !important;
-}
-
-.telemetry-bar-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.telemetry-bar-labels {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10.5px;
-  color: #64748b;
-}
-.telemetry-bar-track {
-  width: 100%;
-  height: 5px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 9999px;
-  overflow: hidden;
-}
-.telemetry-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #6366f1, #38bdf8, #22c55e);
-  border-radius: 9999px;
 }
 
 /* ── Features List ── */
@@ -450,6 +434,12 @@
 .auth-eye-btn:hover {
   color: #cbd5e1;
 }
+.auth-eye-btn:focus-visible,
+.auth-submit:focus-visible,
+.auth-link:focus-visible {
+  outline: 2px solid #a5b4fc;
+  outline-offset: 3px;
+}
 
 /* ── Submit Button ── */
 .auth-submit {
@@ -536,11 +526,89 @@
   }
   .auth-left {
     width: 100%;
-    padding: 36px 28px;
+    padding: 32px 28px;
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    gap: 24px;
+  }
+  .auth-hero {
+    margin: 0;
+  }
+  .auth-features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 0;
+  }
+  .auth-copyright {
+    display: none;
   }
   .auth-right {
     padding: 36px 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .auth-left {
+    padding: 24px 20px;
+    gap: 20px;
+  }
+  .auth-logo-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .auth-headline {
+    font-size: 32px;
+  }
+  .auth-subtext {
+    font-size: 13.5px;
+  }
+  .auth-telemetry-card {
+    padding: 16px;
+    margin-bottom: 0;
+  }
+  .telemetry-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .telemetry-stat,
+  .telemetry-stat:first-child,
+  .telemetry-stat:last-child {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 2px 10px;
+    padding: 0 0 10px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .telemetry-stat:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .telemetry-stat-label {
+    grid-row: span 2;
+  }
+  .telemetry-stat-value {
+    font-size: 15px;
+  }
+  .auth-features {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .auth-right {
+    padding: 28px 16px 40px;
+  }
+  .auth-card {
+    padding: 30px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

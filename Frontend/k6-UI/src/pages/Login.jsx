@@ -77,36 +77,30 @@ export default function Login() {
           </p>
         </div>
 
-        {/* ── Live Performance Metric Simulation Card ── */}
+        {/* ── Product workflow overview ── */}
         <div className="auth-telemetry-card">
           <div className="telemetry-header">
             <div className="telemetry-pulse">
-              <span className="pulse-dot" />
-              <span className="telemetry-title">Cluster Telemetry • Active Stream</span>
+              <span className="pulse-dot" aria-hidden="true" />
+              <span className="telemetry-title">A complete testing workflow</span>
             </div>
-            <span className="telemetry-badge">Grafana Live</span>
+            <span className="telemetry-badge">K6 PORTAL</span>
           </div>
           <div className="telemetry-stats-grid">
             <div className="telemetry-stat">
-              <span className="telemetry-stat-label"><TrendingUp size={12} /> Peak Throughput</span>
-              <span className="telemetry-stat-value">14,850 <small>req/s</small></span>
+              <span className="telemetry-stat-label"><TrendingUp size={12} /> STEP 01</span>
+              <span className="telemetry-stat-value">Capture</span>
+              <span className="telemetry-stat-detail">Record browser activity</span>
             </div>
             <div className="telemetry-stat">
-              <span className="telemetry-stat-label"><Cpu size={12} /> Latency (P95)</span>
-              <span className="telemetry-stat-value accent-green">28 <small>ms</small></span>
+              <span className="telemetry-stat-label"><Cpu size={12} /> STEP 02</span>
+              <span className="telemetry-stat-value">Test</span>
+              <span className="telemetry-stat-detail">Run scalable load tests</span>
             </div>
             <div className="telemetry-stat">
-              <span className="telemetry-stat-label"><ShieldCheck size={12} /> SLA Pass Rate</span>
-              <span className="telemetry-stat-value accent-indigo">99.98%</span>
-            </div>
-          </div>
-          <div className="telemetry-bar-wrap">
-            <div className="telemetry-bar-labels">
-              <span>SLA Target: &lt; 100ms</span>
-              <span>100% Passed</span>
-            </div>
-            <div className="telemetry-bar-track">
-              <div className="telemetry-bar-fill" style={{ width: "94%" }} />
+              <span className="telemetry-stat-label"><ShieldCheck size={12} /> STEP 03</span>
+              <span className="telemetry-stat-value">Analyze</span>
+              <span className="telemetry-stat-detail">Explore metrics and reports</span>
             </div>
           </div>
         </div>
@@ -139,11 +133,11 @@ export default function Login() {
         <div className="auth-card">
           <div className="auth-card-header">
             <div className="auth-card-badge">
-              <BarChart3 size={13} /> Secure Access
+              <BarChart3 size={13} /> Secure workspace
             </div>
             <h2 className="auth-card-title">Welcome back</h2>
             <p className="auth-card-sub">
-              Enter your credentials to access your performance testing workspace.
+              Sign in to continue to your performance testing workspace.
             </p>
           </div>
 
@@ -173,7 +167,7 @@ export default function Login() {
                 <label className="auth-label" htmlFor="login-password">
                   Password
                 </label>
-                <span className="auth-forgot-hint">Encrypted SSL/TLS</span>
+                <span className="auth-forgot-hint">Required</span>
               </div>
               <div className="auth-input-row">
                 <Lock size={16} className="auth-input-ico" />
@@ -209,7 +203,7 @@ export default function Login() {
               ) : (
                 <>
                   <Zap size={16} className="auth-btn-icon" />
-                  <span>Sign In to Portal</span>
+                  <span>Sign in</span>
                   <ArrowRight size={15} className="auth-btn-arrow" />
                 </>
               )}
