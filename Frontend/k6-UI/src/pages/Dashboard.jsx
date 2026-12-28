@@ -129,7 +129,7 @@ export default function Dashboard() {
                 <span className="badge badge-running">LIVE</span>
               </div>
               <div style={{ fontSize: 12, color: "var(--tx2)", marginTop: 2 }}>
-                Simulating high concurrency virtual users with sub-millisecond metrics
+                A load test is in progress. Open live telemetry to monitor request and latency metrics.
               </div>
             </div>
           </div>
@@ -222,6 +222,15 @@ export default function Dashboard() {
       {/* ═══════════════════════════════════════════════════
           STAT CARDS  (Enterprise Glass Cards)
           ═══════════════════════════════════════════════════ */}
+      <div className="dash-section-heading">
+        <div>
+          <span className="dash-section-kicker">WORKSPACE SNAPSHOT</span>
+          <h2>Performance at a glance</h2>
+        </div>
+        <span className="dash-section-caption">
+          Your test catalog and execution health
+        </span>
+      </div>
       <div className="dash-stat-row">
         {/* Configured Tests */}
         <div className="dash-stat">
