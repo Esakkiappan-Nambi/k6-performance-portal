@@ -1,3 +1,83 @@
+def sendTeamsNotification(String result) {
+    def payload = groovy.json.JsonOutput.toJson([
+        type: 'message',
+        attachments: [[
+            contentType: 'application/vnd.microsoft.card.adaptive',
+            contentUrl: null,
+            content: [
+                '$schema': 'http://adaptivecards.io/schemas/adaptive-card.json',
+                type: 'AdaptiveCard',
+                version: '1.2',
+                body: [
+                    [
+                        type: 'TextBlock',
+                        text: "K6 Portal deployment ${result == 'SUCCESS' ? 'succeeded' : 'failed'}",
+                        weight: 'Bolder',
+                        size: 'Medium',
+                        wrap: true
+                    ],
+                    [
+                        type: 'FactSet',
+                        facts: [
+                            [title: 'Job', value: env.JOB_NAME ?: 'K6 Portal'],
+                            [title: 'Build', value: "#${env.BUILD_NUMBER}"],
+                            [title: 'Result', value: result]
+                        ]
+                    ]
+                ],
+                actions: [[
+                    type: 'Action.OpenUrl',
+                    title: 'View Jenkins build',
+                    url: env.BUILD_URL
+                ]]
+            ]
+        ]]
+    ])
+
+    withCredentials([
+        string(
+            credentialsId: 'teams-workflow-webhook-1',
+            variable: 'TEAMS_WORKFLOW_WEBHOOK'
+        )
+    ]) {
+        withEnv(["TEAMS_NOTIFICATION_PAYLOAD=${payload}"]) {
+            def notificationStatus = sh(
+                returnStatus: true,
+                script: '''
+                    set +x
+                    response_file=$(mktemp)
+                    trap 'rm -f "$response_file"' 0
+                    status=$(printf '%s' "$TEAMS_NOTIFICATION_PAYLOAD" | curl \
+                        --silent --show-error \
+                        --connect-timeout 10 --max-time 30 \
+                        --output "$response_file" \
+                        --write-out '%{http_code}' \
+                        -H 'Content-Type: application/json' \
+                        --data-binary @- \
+                        "$TEAMS_WORKFLOW_WEBHOOK") || {
+                            curl_status=$?
+                            echo "Teams webhook request failed (curl exit code ${curl_status})."
+                            exit "$curl_status"
+                        }
+
+                    if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+                        echo "Teams webhook returned HTTP $status."
+                        if [ -s "$response_file" ]; then
+                            echo "Teams response:"
+                            cat "$response_file"
+                        fi
+                        exit 1
+                    fi
+                    echo "Teams notification delivered (HTTP $status)."
+                '''
+            )
+            if (notificationStatus != 0) {
+                echo "Teams ${result.toLowerCase()} notification failed (exit code ${notificationStatus})."
+            }
+        }
+    }
+}
+
 pipeline {
     agent any
 
@@ -124,51 +204,13 @@ pipeline {
         success {
             echo 'Build and deployment completed successfully.'
             script {
-                withCredentials([
-                    string(
-                        credentialsId: 'teams-workflow-webhook-1',
-                        variable: 'TEAMS_WORKFLOW_WEBHOOK'
-                    )
-                ]) {
-                    def notificationStatus = sh(
-                        returnStatus: true,
-                        script: '''
-                            set +x
-                            curl --fail --silent --show-error \
-                                -H 'Content-Type: application/json' \
-                                --data "{\"result\":\"SUCCESS\",\"job\":\"${JOB_NAME}\",\"build\":\"${BUILD_NUMBER}\",\"url\":\"${BUILD_URL}\"}" \
-                                "$TEAMS_WORKFLOW_WEBHOOK"
-                        '''
-                    )
-                    if (notificationStatus != 0) {
-                        echo "Teams success notification failed (curl exit code ${notificationStatus})."
-                    }
-                }
+                sendTeamsNotification('SUCCESS')
             }
         }
         failure {
             echo 'Build or deployment failed. Check the Jenkins Console Output.'
             script {
-                withCredentials([
-                    string(
-                        credentialsId: 'teams-workflow-webhook-1',
-                        variable: 'TEAMS_WORKFLOW_WEBHOOK'
-                    )
-                ]) {
-                    def notificationStatus = sh(
-                        returnStatus: true,
-                        script: '''
-                            set +x
-                            curl --fail --silent --show-error \
-                                -H 'Content-Type: application/json' \
-                                --data "{\"result\":\"FAILURE\",\"job\":\"${JOB_NAME}\",\"build\":\"${BUILD_NUMBER}\",\"url\":\"${BUILD_URL}\"}" \
-                                "$TEAMS_WORKFLOW_WEBHOOK"
-                        '''
-                    )
-                    if (notificationStatus != 0) {
-                        echo "Teams failure notification failed (curl exit code ${notificationStatus})."
-                    }
-                }
+                sendTeamsNotification('FAILURE')
             }
         }
     }
