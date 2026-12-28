@@ -29,6 +29,7 @@ import uuid
 from fastapi import Form, File, UploadFile, BackgroundTasks
 from k6_runner import generate_k6_script, execute_k6, generate_pdf_report
 import signal
+import requests
 
 Base.metadata.create_all(bind=engine)
 
@@ -1869,6 +1870,45 @@ def telemetry_status():
         "grafana_base_url": "http://localhost:3000",
         "grafana_dashboard_path": "/d/adfqsh7/k6-load-testing-results",
     }
+
+
+@app.post("/teams/test-notification")
+def test_teams_notification(
+    current_user: AuthenticatedUser,
+):
+    webhook_url = os.getenv("TEAMS_WORKFLOW_WEBHOOK", "").strip()
+    if not webhook_url:
+        raise HTTPException(
+            status_code=503,
+            detail="Teams webhook is not configured. Set TEAMS_WORKFLOW_WEBHOOK in the backend environment.",
+        )
+
+    payload = {
+        "result": "TEST",
+        "job": "K6 Performance Portal",
+        "build": "Teams Notification Test",
+        "message": f"Test notification sent by {current_user.full_name}",
+    }
+
+    try:
+        response = requests.post(
+            webhook_url,
+            json=payload,
+            timeout=10,
+        )
+    except requests.RequestException as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Could not reach the Teams webhook: {exc}",
+        )
+
+    if not 200 <= response.status_code < 300:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Teams webhook returned HTTP {response.status_code}",
+        )
+
+    return {"message": "Teams test notification sent successfully"}
 
 
 def _local_service_is_online(

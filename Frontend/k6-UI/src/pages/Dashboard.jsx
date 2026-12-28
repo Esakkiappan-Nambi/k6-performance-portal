@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import {
   FileText, Activity, CheckCircle, Clock,
   Plus, TrendingUp, ChevronRight, Pencil,
-  PlayCircle, RefreshCw, Loader2
+  PlayCircle, RefreshCw, Loader2, Send
 } from "lucide-react";
 import API from "../services/api";
 import Layout from "../components/Layout";
@@ -32,6 +32,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [dashboardError, setDashboardError] = useState("");
   const [triggeringId, setTriggeringId] = useState(null);
+  const [sendingTeamsTest, setSendingTeamsTest] = useState(false);
   const isMountedRef = useRef(false);
 
   const refresh = useCallback(() => {
@@ -89,6 +90,18 @@ export default function Dashboard() {
     } catch (err) {
       toast.error(err.response?.data?.detail || "Failed to start test");
       setTriggeringId(null);
+    }
+  };
+
+  const handleTeamsTest = async () => {
+    setSendingTeamsTest(true);
+    try {
+      const response = await API.post("/teams/test-notification");
+      toast.success(response.data?.message || "Teams test notification sent");
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Could not send Teams test notification");
+    } finally {
+      setSendingTeamsTest(false);
     }
   };
 
@@ -175,6 +188,15 @@ export default function Dashboard() {
           })}
 
           {/* Refresh button */}
+          <button
+            onClick={handleTeamsTest}
+            className="dash-teams-test-btn"
+            disabled={sendingTeamsTest}
+            title="Send a test notification to the configured Microsoft Teams webhook"
+          >
+            {sendingTeamsTest ? <Loader2 size={12} className="spinner" /> : <Send size={12} />}
+            {sendingTeamsTest ? "Sending…" : "Test Teams"}
+          </button>
           <button
             onClick={refresh}
             className="dash-refresh-btn"
